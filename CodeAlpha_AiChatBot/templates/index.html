@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+</head>
+<body>
+
+<div class="chat-wrapper">
+    
+    <div class="header">
+        Smart Help Desk
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+window.sendMessage = async function() {
+     if (window.isSending) return;
+    window.isSending = true;
+    let input = document.getElementById("userInput");
+    let msg = input.value.trim().toLowerCase();
+
+    if (msg === "") return;
+
+    let messages = document.getElementById("messages");
+
+    // Show user message
+    messages.innerHTML += "<div class='user'>" + msg + "</div>";
+
+    // Clear input
+    input.value = "";
+
+    let found = false;
+
+let typingMsg = document.createElement("div");
+messages.appendChild(typingMsg);
+
+// small delay (optional but nice)
+await new Promise(r => setTimeout(r, 800));
+
+const querySnapshot = await getDocs(collection(db, "responses"));
+
+
+let typingElement = document.querySelector(".typing");
+if (typingElement) {
+    typingElement.remove();
+}
+
+querySnapshot.forEach((doc) => {
+    let data = doc.data();
+
+    let cleanMsg = msg.replace(/[^\w\s]/gi, '');
+    let cleanQ = data.question.toLowerCase().replace(/[^\w\s]/gi, '');
+
+    if (cleanMsg.includes(cleanQ)) {
+        messages.innerHTML += "<div class='bot'>" + data.answer + "</div>";
+        found = true;
+    }
+});
+
+if (!found) {
+    messages.innerHTML += "<div class='bot'>I'm still learning 🤖</div>";
+}
+
+
+    messages.scrollTop = messages.scrollHeight;
+    window.isSending = false;
+}
+</script>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";;
+  
+  const firebaseConfig = {
+    apiKey: "AIzaSyC70aLgBN_naJSzxTRZI4fzatJmD2nYcrM",
+    authDomain: "aichatbot-7fdd2.firebaseapp.com",
+    projectId: "aichatbot-7fdd2",
+    storageBucket: "aichatbot-7fdd2.firebasestorage.app",
+    messagingSenderId: "137524672513",
+    appId: "1:137524672513:web:9fb6d07a9fbdea39bb2800",
+    measurementId: "G-348SJXBDN4"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window.db = db;
+  window.getDocs = getDocs;
+  window.collection = collection;
+  const analytics = getAnalytics(app);
+  console.log("Docs:", querySnapshot.size);
+</script>
+</body>
+</html>
